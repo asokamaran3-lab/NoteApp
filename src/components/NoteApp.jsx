@@ -17,7 +17,7 @@ export default function NoteApp() {
   ]
   )
 
-  const [selectedNoteId, setSelectedNoteId] = useState(null);
+  const [selectedNote, setSelectedNote] = useState(null);  //first step
 
   function addNote(title, content) {
 
@@ -44,12 +44,9 @@ function updateNote(id, updatedData) {
   );
 }
 
-function handleSelectNote(id) {
-  setSelectedNoteId(id);
-}
-const selectedNote = notes.find(
-  (note) => note.id === selectedNoteId
-);
+  function handleNote(note) {  //second step
+    setSelectedNote(note)
+  }
 
   return (
     // Creating the main div//
@@ -57,7 +54,7 @@ const selectedNote = notes.find(
 
         {/* Left side of the app */}
         <div>
-        <Notes data={notes} onAddNote={addNote}  onDeleteNote={deleteNote} onSelectNote={(id) => handleSelectNote(id)}/>
+        <Notes data={notes} onAddNote={addNote}  onDeleteNote={deleteNote} onSelectNote={handleNote}/>
         </div>
 
 

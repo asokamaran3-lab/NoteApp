@@ -8,6 +8,7 @@ export default function Notes({data, onAddNote, onDeleteNote, onSelectNote}) {
 
   const [search, setSearch] = useState("");
   const filteredData = search ? data.filter((el)=> {
+    
    return el.title.toLowerCase().includes(search.toLowerCase()) ||  el.content.toLowerCase().includes(search.toLowerCase())
   }) : data
   return (
@@ -61,7 +62,7 @@ export default function Notes({data, onAddNote, onDeleteNote, onSelectNote}) {
             : filteredData?.map((note) => (
 
             <div 
-              onClick={() => onSelectNote(note.id)} 
+              onClick={() => onSelectNote(note)} //third step
               key={note.id} 
               className="bg-gray-100 p-4 rounded-xl w-full cursor-pointer">
 
