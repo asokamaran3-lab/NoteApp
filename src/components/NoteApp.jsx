@@ -1,107 +1,148 @@
 import {useState} from 'react'
 
 export default function NoteApp() {
+const [notes, setNotes] = useState([]);
 
-    const [notes, setNotes] = useState([{
-        id: 1,
-        title: "First Note",
-        content: "This is the content of the first note."
-    }])
+const [form, setForm] = useState({
+  title: "",
+  content: "",
+});
 
-    const [form, setForm] = useState({
-        title: "",
-        content: "",
-    })
+const [updateForm, setUpdateForm] = useState({
+  id: "",
+  title: "",
+  content: "",
+});
 
-    const [updateForm, setUpdateForm] = useState({
-        id: "",
-        title: "",
-        content: "",
-    })
+	// Add Notes
+	const handleAdd = () => {
+  if (!form.title.trim() && !form.content.trim()) return;
 
+  setNotes((prevNotes) => [
+    ...prevNotes,
+    { id: notes.length +1, ...form },
+  ]);
+  setForm({ title: "", content: "" });
+};
 
+const handleDelete = (id) => {
+  setNotes((prevNotes) => prevNotes.filter((note) => note.id !== id));
+};
 
+const handleEdit = (note) => {
+  setUpdateForm({
+    id: note.id,
+    title: note.title,
+    content: note.content,
+  });
+};
+
+const handleUpdate = () => {
+  setNotes((prevNotes) =>
+    prevNotes.map((note) =>
+      note.id === updateForm.id
+        ? { ...note, title: updateForm.title, content: updateForm.content }
+        : note
+    )
+  );
+
+  setUpdateForm({ id: "", title: "", content: "" });
+};
+	
   return (
-    <div className="flex flex-col items-center justify-center gap-5">
-     <div className="w-1/2 flex flex-col gap-2 p-5">  
-        <input className="border border-gray-300 rounded p-2"
-        type="text"
-        value={form.title}
-        onChange={(e) => setForm({...form, title: e.target.value})}
-        />
-        <input className="border border-gray-300 rounded p-2"
-        type="text"
-        value={form.content}
-        onChange={(e) => setForm({...form, content: e.target.value})}
-        />
-        
-        <button className="bg-blue-500 text-white p-2 rounded cursor-pointer"
-        onClick={() => {
-        if(form.title === "" && form.content === "") return
-        setNotes([...notes, {id: notes.length + 1, title: form.title.trim(), content: form.content.trim()}]);
-         setForm({title: "", content: ""});}}
-        >Add Note</button>
+	<div>
+
+	<div className='flex flex-col gap-2 py-3 px-3 border border-green-700'>
+		<label className='font-bold'
+		 htmlFor="title">Title</label>
+		<input className='border border-amber-500 py-3 px-3'
+		type="text"
+		id='title'
+		value={form.title}
+		onChange={(e) => setForm({ ...form, title: e.target.value })}
+		/>
+		
+		<label className='font-bold'
+		 htmlFor="content">Content</label>
+		<textarea className='border border-amber-500 py-3 px-3'
+		id='content'
+		value={form.content}
+		onChange={(e) => setForm({ ...form, content: e.target.value })}
+		/>
+
+		<button className='cursor-pointer rounded-md border-amber-500 py-3 px-3 bg-amber-800 text-white'
+		type="button"
+		onClick={handleAdd}
+		>Add note</button>
+	</div>
+
+	{/* // updateForm */}
+
+	{updateForm.id !== "" && (
+   <div className="flex flex-col gap-2 border border-green-700 px-3 py-3">
+    <div className="flex flex-col gap-2 border border-green-700 px-3 py-3">
+  <label className="font-bold" htmlFor="title">
+    Title
+  </label>
+  <input
+    className="border border-amber-500 px-3 py-3"
+    type="text"
+    id="title"
+    value={updateForm.title}
+    onChange={(e) =>
+      setUpdateForm({ ...updateForm, title: e.target.value })
+    }
+	
+  />
+
+  <label className="font-bold" htmlFor="content">
+    Content
+  </label>
+  <textarea
+    className="border border-amber-500 px-3 py-3"
+    id="content"
+    value={updateForm.content}
+    onChange={(e) =>
+      setUpdateForm({ ...updateForm, content: e.target.value })
+    }
+  />
+
+  <button
+    className="cursor-pointer rounded-md border-amber-500 bg-amber-800 px-3 py-3 text-white"
+    type="button"
+    onClick={handleUpdate}
+  >
+    Update note
+  </button>
+</div>
+  </div>
+)}
+
+	
 
 
-    </div> 
+	
 
-  {  /*Udpdate Form*/}
-            {updateForm.id !== "" && (
-
-         <div className="w-1/2 flex flex-col gap-2 p-5">  
-        <input className="border border-gray-300 rounded p-2"
-        type="text"
-        value={updateForm.title}
-        onChange={(e) => setUpdateForm({...updateForm, title: e.target.value})}
-        />
-        <input className="border border-gray-300 rounded p-2"
-        type="text"
-        value={updateForm.content}
-        onChange={(e) => setUpdateForm({...updateForm, content: e.target.value})}
-        />
-        
-        <button className="bg-blue-500 text-white p-2 rounded cursor-pointer"
-        onClick={() => {
-        if(updateForm.title === "" && updateForm.content === "") return
-        setNotes(notes.map((n) => n.id === updateForm.id ? {...n, title: updateForm.title.trim(), content: updateForm.content.trim()} : n));
-         setUpdateForm({id: "", title: "", content: ""});}}
-        >Update Note</button>
-
-
-    </div>
-            )}
-
-        <div className='flex flex-col gap-5'>
-            {notes.map((note) => (
-            <div className="border border-gray-300 rounded p-5 w-full"
-                key={note.id}>
-                <h2 className="text-xl font-bold">{note.title}</h2>
-                <p className="text-gray-600">{note.content}</p>
-
-                <div className="flex gap-40 mt-3 ">
-                <button className="bg-red-500 text-white p-2 cursor-pointer rounded-md"
-                onClick={() => setNotes(notes.filter((n) => n.id !== note.id))}
-                >Delete</button>
-                
-                <button className="bg-blue-800 text-white p-2 cursor-pointer rounded-md"
-                onClick={() => {
-                    setUpdateForm({
-                        id: note.id,
-                        title: note.title,
-                        content: note.content
-                    });
-                }}
-                >
-                    Edit
-                </button>
-
-                </div>
-
-                
-            </div>
-
-        ))}</div>
-    </div>
+	{notes.map((note) => (
+  <div className='border border-amber-400 py-3 px-3 w-1/2 items-center mx-auto'
+  key={note.id}>
+    <h2>{note.title}</h2>
+    <p>{note.content}</p>
+	<div className='flex flex-row gap-3 justify-between'>
+		<button
+		type="button"
+		onClick={() => handleDelete(note.id)}
+		className="cursor-pointer rounded-md bg-red-700 px-3 py-2 text-white"
+		>
+		Delete
+		</button>
+		<button className="cursor-pointer rounded-md bg-blue-700 px-3 py-2 text-white"
+		onClick={() => handleEdit(note)}
+		>Edit</button>
+	</div>
+  </div>
+))}
+	</div>
   )
 }
 
